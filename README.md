@@ -6,6 +6,8 @@ MATLAB implementation for real-valued multiobjective optimization with a limited
 
 This repository accompanies *An Uncertainty-Aware Surrogate-Assisted Multiobjective Evolutionary Algorithm with Variable Group Search and Pareto-Guided Batch Infill* by Jie-Yi Su, Kai-Dong Luo, Rui-Chen Wang and Chen Zhong.
 
+The [R3 solver](src/USM_ConfigurableR3.m) adds an adaptive confidence guard, batch selection controls and constrained optimization (USMOEA-C). See [the R3 examples](#adaptive-guard-and-usmoea-c) after setup. The original benchmark entry point remains available.
+
 ## Quick start
 
 1. Install MATLAB and obtain [PlatEMO 4.17](https://github.com/BIMK/PlatEMO/releases) separately. The development environment used MATLAB R2026a. For the supplied examples, install Statistics and Machine Learning Toolbox for the PlatEMO routines that use it.
@@ -28,9 +30,39 @@ Run the checks after setup.
 
 ```matlab
 test_usmoea
+test_usmoea_r3
 ```
 
-The checks cover repeatability with a fixed seed, a partial last batch, decision bounds, finite objectives, the four benchmark controls and the AUV archive.
+The checks cover repeatability with a fixed seed, a partial last batch, decision bounds, finite objectives, benchmark controls, guard scaling and feasibility of the constrained AUV front.
+
+## Adaptive guard and USMOEA-C
+
+Run these examples from the repository root after calling `setup_usmoea`.
+
+```matlab
+cfg = struct('adaptiveGuard',true,'tauE',0.25);
+adaptive = demo_usmoea_r3('DTLZ4',1,cfg,600);
+plot(adaptive.lambdaHistory)
+xlabel('Batch')
+ylabel('Guard strength')
+
+route = demo_auv_constrained(1);
+disp([route.clearanceMeters, route.maxTurnDegrees, route.maxPitchDegrees])
+```
+
+The [R3 benchmark example](examples/demo_usmoea_r3.m) takes a problem name, seed, options structure and evaluation budget (greater than 100). It uses three objectives, 20 variables and 50 individuals. For direct use, construct `USM_ConfigurableR3('parameter',{cfg},'save',0,'outputFcn',@(~,~)[])`.
+
+| R3 option | Default | Effect when enabled |
+| --- | --- | --- |
+| `adaptiveGuard` | `false` | Scale the reproduction guard by the current leave-one-out (LOO) error |
+| `equalWeights` | `false` | Give equal weight to the components at each level of the batch score |
+| `frozenCoverage` | `false` | Keep the coverage set fixed within each batch |
+| `unshiftedEscape` | `false` | Compute escape probabilities around the original predictive mean |
+| `useConstraints` | `false` | Model aggregate constraint violation and prioritize predicted feasibility |
+
+For finite LOO error, the adaptive guard multiplies the base strength by `min(1, sqrt(max(LOO,0))/max(tauE,1e-6))`. The default `tauE` is 0.25. Setting `useGuard` to `false` disables the guard. Inspect `adaptive.looHistory` alongside `adaptive.lambdaHistory` to see how the strength changes across batches.
+
+The [USMOEA-C example](examples/demo_auv_constrained.m) sets `useConstraints=true` and `useGroupSearch=false`. Its [analytical AUV model](problems/UnderwaterRobotPathPlanningConstrained.m) requires at least 35 m of obstacle clearance along every segment, a maximum turn of 45° and an absolute pitch of at most 35°. The example filters all 600 evaluations using the three measured constraints, removes duplicate objective vectors and returns the feasible nondominated front. If no route is feasible, the front is empty. The original `demo_auv` applies its clearance screen after nondominated sorting.
 
 ## Running the solver directly
 
@@ -66,6 +98,7 @@ For example, pass `'parameter',{100,5,20,1e-6,[]}` to the constructor. For paire
 | [USM_SelectInfill.m](src/USM_SelectInfill.m) | Sequential coverage updates, escape scoring and a final-slot lower confidence bound for batches of at least two |
 | [USM_EnvironmentalSelection.m](src/USM_EnvironmentalSelection.m) | Nondominated sorting and crowding-distance selection |
 | [USM_Configurable.m](src/USM_Configurable.m) | Factor controls and probe diagnostics for the supplementary experiments |
+| [USM_ConfigurableR3.m](src/USM_ConfigurableR3.m) | Adaptive guard, batch scoring controls and USMOEA-C |
 
 For the original benchmark controls, replace the solver class with `USM_NoGroupSearch`, `USM_NoPareto`, `USM_NoUncertainty` or `USM_NSGAII_Baseline`. The single-model control disables both uncertainty rules. The NSGA-II baseline accepts only an optional seed and uses whole generations.
 
