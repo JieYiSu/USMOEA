@@ -308,7 +308,10 @@ function Selected = selectInfillCfg(CandidateDec,PredObj,PredTilde,StdTilde,Arch
             invSqrt2 = 1/sqrt(2);
             for t = 1:na
                 idxT = availIdx(t);
-                muT = SlotTilde(idxT,:); if center, muT = PredTilde(idxT,:); end
+                muT = SlotTilde(idxT,:);
+                if center
+                    muT = PredTilde(idxT,:);
+                end
                 stdT = max(StdTilde(idxT,:),1e-6);
                 zMat = (muT - CovTilde).*(invSqrt2./stdT);
                 phiMat = 0.5*erfc(-zMat);
@@ -331,13 +334,13 @@ function Selected = selectInfillCfg(CandidateDec,PredObj,PredTilde,StdTilde,Arch
         Available(best) = false;
 
         if ~freeze
-        newObj = PredObj(best,:);
-        newObjN = (newObj - zmin)./scale;
-        CoveredObj = [CoveredObj; newObj]; %#ok<AGROW>
-        CoveredObjN = [CoveredObjN; newObjN]; %#ok<AGROW>
-        kBest = assocRef(newObjN, RefV);
-        nicheCount(kBest) = nicheCount(kBest) + 1;
-        batchNiche(kBest) = batchNiche(kBest) + 1;
+            newObj = PredObj(best,:);
+            newObjN = (newObj - zmin)./scale;
+            CoveredObj = [CoveredObj; newObj]; %#ok<AGROW>
+            CoveredObjN = [CoveredObjN; newObjN]; %#ok<AGROW>
+            kBest = assocRef(newObjN, RefV);
+            nicheCount(kBest) = nicheCount(kBest) + 1;
+            batchNiche(kBest) = batchNiche(kBest) + 1;
         end
 
         if i < q

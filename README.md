@@ -98,6 +98,8 @@ The [analytical AUV problem](problems/UnderwaterRobotPathPlanning.m) uses ten in
 
 ## Reproducibility
 
+For strict numerical checks, launch MATLAB with the option `-singleCompThread`. Use the same MATLAB version, problem, seed and evaluation budget. A different numerical thread configuration can change floating-point computations and subsequent selections in an adaptive search. Record both the number of independent runs executed concurrently and the thread setting when comparing solver times.
+
 - Main benchmarks use DTLZ1–7 and WFG1–9 with three objectives, 10, 20 or 30 variables, 50 individuals and a nominal budget of 600 evaluations. Use 20 independent runs per setting. The original benchmark files do not establish a common seed pairing across methods.
 - The five-configuration ablation uses 20 variables and seeds 1–20 on WFG2, WFG4, WFG6, WFG8, DTLZ4, DTLZ6 and DTLZ7. For each configuration, reset the same seed before constructing the problem.
 - The AUV example uses 20 variables, two objectives, 50 individuals and 600 evaluations. For cross-method indicators, pool the relevant histories to construct a common empirical reference front. A single run cannot reproduce a pooled reference front.
