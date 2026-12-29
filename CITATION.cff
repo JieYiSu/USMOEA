@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use USMOEA in your research, please cite this software and acknowledge PlatEMO."
+type: software
+title: "USMOEA: Uncertainty-Aware Surrogate-Assisted Multiobjective Evolutionary Algorithm"
+authors:
+  - family-names: Su
+    given-names: Jie-Yi
+    orcid: "https://orcid.org/0009-0008-5245-3614"
+  - family-names: Luo
+    given-names: Kai-Dong
+    orcid: "https://orcid.org/0009-0000-3813-5646"
+  - family-names: Wang
+    given-names: Rui-Chen
+  - family-names: Zhong
+    given-names: Chen
+    orcid: "https://orcid.org/0000-0002-5936-7195"
+repository-code: "https://github.com/JieYiSu/USMOEA"
+license: Apache-2.0
+keywords:
+  - multiobjective optimization
+  - surrogate-assisted evolutionary algorithms
+  - batch infill
+  - MATLAB
+  - PlatEMO
